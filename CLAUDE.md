@@ -90,20 +90,43 @@ Then stop.
 
 The code must reflect what CS 439 teaches. Stay within the topics and tools below.
 
-**Topics covered in class** (FILL IN from this semester's syllabus and lectures. The list below is
-from the Fall 2020 syllabus by the same instructor, Prof. Gunawardena; replace it with the current one):
-- Python for data science
-- Data munging and cleaning
-- Data modeling and visualization
-- Statistical analysis, linear algebra
-- Linear and logistic regression
-- Bayesian classification
-- Deep learning
-- Big data platforms (MapReduce, TensorFlow)
+**Topics covered in class (Fall 2026):**
+- Python and pandas; data manipulation; grouping and memory optimization
+- Text data and NLP
+- Data types and visualization
+- Matrix foundations; SVD and PCA
+- Probability fundamentals; Naive Bayes; decision trees
+- Linear regression; gradient descent; regularization
+- Classification; logistic regression (binary and multi-class)
+- Model complexity, regularization and model selection (train/test splits, validation)
+- Unsupervised learning (k-means, k-means++)
+- Recommendation systems
+- Deep learning (last two weeks; not needed for this project)
 
-**Libraries and tools used in homework** (FILL IN from the homework and lab assignments, e.g.
-pandas, NumPy, Matplotlib, Seaborn, scikit-learn, SQL):
-- ...
+**Libraries and tools used in the labs:**
+- pandas: `read_csv`, `read_excel`, `loc`/`iloc`, boolean filtering, `groupby`, `value_counts`,
+  `merge`/`concat`, `drop`, `rename`, `unstack`, `.str` methods
+- NumPy, including `np.linalg` (least squares, SVD, eigenvectors)
+- Matplotlib and Seaborn for plots; Bokeh and ipywidgets for interactive plots
+- scikit-learn: `train_test_split`, `MinMaxScaler`, `LinearRegression`, `metrics`, datasets
+- Standard library: `requests`, `pathlib`, `zipfile`, `json`, `collections.Counter`, `time`, `random`
+- Pillow (PIL) for images
+- Jupyter notebooks, with markdown cells explaining each step
+- The `fetch_and_cache` download helper from Lab 1: download a file once, then reuse the cached copy
+
+**Already approved beyond class** (named in the project proposal; log each in `docs/beyond_class.md`):
+- PostgreSQL for storage (the labs use pandas on files)
+- statsmodels, only for regression standard errors and confidence intervals
+
+**How the planned methods map to class:**
+- Controls regression: linear regression (class). Use scikit-learn or `np.linalg.lstsq` for fitting;
+  statsmodels only to get confidence intervals.
+- Seat fixed effects: implement as linear regression with one dummy column per seat
+  (`pd.get_dummies`), which stays within class material. Do not use a panel-data library.
+- Win/loss model: logistic regression (class).
+- Model selection: time-based train/test splits (class).
+- Random Forest: builds on decision trees (class), but is not itself covered. Ask before using it.
+- XGBoost and SHAP: not covered. Ask before using either.
 
 Rules:
 - Use the class's libraries and techniques first. Write plain, readable code a classmate could
@@ -112,7 +135,7 @@ Rules:
   one or two sentences what it does and why the class tools are not enough.
 - Every method I approve that goes beyond the class gets a line in `docs/beyond_class.md`: the
   method, why it was needed, and where it is used. I will explain these in the final report.
-  Expected entries later: seat fixed effects, Random Forest / XGBoost if not covered in class, SHAP.
+- Use the `fetch_and_cache` pattern from Lab 1 for every download in Phase 1.
 - In notebooks, put a short markdown cell before each step saying what it does and which course
   topic it relates to.
 - Do not add extra features, tools or analysis I did not ask for.
@@ -120,7 +143,7 @@ Rules:
 ## General rules
 
 - Python with a virtual environment; list packages in `requirements.txt`
-  (expected: requests, pandas, psycopg2 or SQLAlchemy, python-dotenv).
+  (Phase 1 expected: requests, pandas, psycopg2, python-dotenv).
 - Ask me before: installing system software (including PostgreSQL), anything that costs money,
   deleting files, or changing the plan above.
 - Git: commit code and docs; never commit `data/` or `.env` (add both to `.gitignore`).
