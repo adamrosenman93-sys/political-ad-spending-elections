@@ -31,7 +31,9 @@ def fetch_page(cycle, page, api_key):
         "report_type": "Q2",
         "per_page": PER_PAGE,
         "page": page,
-        "sort": "-coverage_end_date",
+        # Must be a field that is unique per filing. Sorting by a field with ties (like
+        # coverage_end_date) makes page-based paging repeat some reports and skip others.
+        "sort": "beginning_image_number",
         "api_key": api_key,
     }
     file_name = f"openfec_reports_q2_{cycle}_p{page:03d}.json"
@@ -63,10 +65,36 @@ def collect_cycle(cycle, api_key):
     # Count reports across all pages; the total should match what the API said it had
     rows = 0
     size = 0
+    image_numbers = []
+    whole_records = []
     for page in range(1, pages + 1):
         page_path = OPENFEC_DIR / str(cycle) / f"openfec_reports_q2_{cycle}_p{page:03d}.json"
-        rows += len(json.loads(page_path.read_text(encoding="utf-8"))["results"])
+        results = json.loads(page_path.read_text(encoding="utf-8"))["results"]
+        rows += len(results)
+        image_numbers += [r["beginning_image_number"] for r in results]
+        whole_records += [json.dumps(r, sort_keys=True) for r in results]
         size += page_path.stat().st_size
+
+    # Unstable paging scatters repeats of the same report across pages. The API itself also
+    # lists a few reports on several adjacent rows (amendment chains); those are source data.
+    last_seen = {}
+    scattered, adjacent = 0, 0
+    for position, record in enumerate(whole_records):
+        if record in last_seen:
+            if position - last_seen[record] <= 3:
+                adjacent += 1
+            else:
+                scattered += 1
+        last_seen[record] = position
+    if scattered:
+        raise RuntimeError(f"Cycle {cycle}: {scattered} reports returned again on a later page. "
+                           "Paging is unstable; do not use these pages.")
+    if adjacent:
+        print(f"  note: {adjacent} identical row(s) listed next to each other by the API (kept)")
+    # A repeated image number with different content is a quirk of the source data; just report it
+    same_image = len(image_numbers) - len(set(image_numbers))
+    if same_image:
+        print(f"  note: {same_image} report(s) share an image number with another (kept as is)")
 
     label = f"openfec_reports_q2_{cycle}_p001-p{pages:03d}.json"
     if not already_logged("openfec", label):

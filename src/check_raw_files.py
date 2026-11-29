@@ -37,8 +37,9 @@ def read_fec_indexp(cycle):
 
 def read_mit(file_name):
     path = RAW_DIR / "mit" / "all" / file_name
-    # House file is tab-separated, the others are comma-separated
-    sep = "\t" if path.suffix == ".tab" else ","
+    # Check the header line for the delimiter: the House file is named .tab but uses commas
+    first_line = path.read_text(encoding="utf-8-sig").split("\n", 1)[0]
+    sep = "\t" if first_line.count("\t") > first_line.count(",") else ","
     return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
 
 
