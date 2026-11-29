@@ -25,7 +25,7 @@ update this file before continuing.
 
 ## Phase 1: Data collection and raw storage (current)
 
-Goal: every raw file downloaded, stored untouched, loaded into PostgreSQL staging tables, and
+Goal: every raw file downloaded, stored untouched, checked by loading each one with pandas, and
 documented. No cleaning, merging, filtering of rows or analysis in this phase.
 
 ### Sources to collect
@@ -66,11 +66,10 @@ documented. No cleaning, merging, filtering of rows or analysis in this phase.
   src/                         # scripts
   ```
 - File naming: `<source>_<table>_<cycle>.<ext>`, e.g. `fec_oppexp_2018.txt`.
-- PostgreSQL: one staging table per source file (`raw_fec_oppexp`, `raw_mit_house`, ...), loaded
-  with `COPY`, all columns kept, plus a `cycle` column where the file is per cycle. No type
-  conversions beyond what loading requires.
+- No database: raw files stay on disk and are read with pandas (`read_csv`). The check script
+  loads each file as text (`dtype=str`, no type guessing) and compares its shape to the log.
 - Load large files one cycle at a time.
-- Scripts: one per source in `src/collect/` (e.g. `collect_fec.py`), plus `src/load_staging.py`.
+- Scripts: one per source in `src/collect/` (e.g. `collect_fec.py`), plus `src/check_raw_files.py`.
   Scripts must be re-runnable: skip files already downloaded.
 - Log every download in `data/download_log.csv`: source, file, cycle, URL, date pulled, size,
   row count.
@@ -78,7 +77,7 @@ documented. No cleaning, merging, filtering of rows or analysis in this phase.
 ### Done when
 
 - All files above are downloaded (or listed as missing with the reason).
-- All staging tables are loaded, with row counts that match the raw files.
+- Every raw file loads in pandas, with row counts that match the download log.
 - `data/README.md` lists each source, its URL, date pulled, and any gaps or oddities found
   (e.g. a cycle with far fewer rows than its neighbors).
 - You give me a short summary: what was collected, row counts per table and cycle, gaps, and
@@ -115,7 +114,6 @@ The code must reflect what CS 439 teaches. Stay within the topics and tools belo
 - The `fetch_and_cache` download helper from Lab 1: download a file once, then reuse the cached copy
 
 **Already approved beyond class** (named in the project proposal; log each in `docs/beyond_class.md`):
-- PostgreSQL for storage (the labs use pandas on files)
 - statsmodels, only for regression standard errors and confidence intervals
 
 **How the planned methods map to class:**
@@ -143,7 +141,7 @@ Rules:
 ## General rules
 
 - Python with a virtual environment; list packages in `requirements.txt`
-  (Phase 1 expected: requests, pandas, psycopg2, python-dotenv).
+  (Phase 1 expected: requests, pandas, python-dotenv).
 - Ask me before: installing system software (including PostgreSQL), anything that costs money,
   deleting files, or changing the plan above.
 - Git: commit code and docs; never commit `data/` or `.env` (add both to `.gitignore`).
