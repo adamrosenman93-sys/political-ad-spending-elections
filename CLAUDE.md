@@ -147,6 +147,7 @@ The code must reflect what CS 439 teaches. Stay within the topics and tools belo
 
 **Already approved beyond class** (named in the project proposal; log each in `docs/beyond_class.md`):
 - statsmodels, only for regression standard errors and confidence intervals
+- `re` (Python's regular expression library), for text cleaning and matching
 
 **How the planned methods map to class:**
 - Controls regression: linear regression (class). Use scikit-learn or `np.linalg.lstsq` for fitting;
