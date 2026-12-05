@@ -17,13 +17,13 @@ update this file before continuing.
 
 | Phase | Steps | Status |
 |---|---|---|
-| 1 | Data collection and raw storage | **CURRENT** |
-| 2 | Integration and cleaning | Later |
+| 1 | Data collection and raw storage | Done |
+| 2 | Integration and cleaning | **CURRENT** |
 | 3 | Feature engineering and exploratory analysis | Later |
 | 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | Later |
 | 5 | Extensions, only if time allows | Later |
 
-## Phase 1: Data collection and raw storage (current)
+## Phase 1: Data collection and raw storage (done)
 
 Goal: every raw file downloaded, stored untouched, checked by loading each one with pandas, and
 documented. No cleaning, merging, filtering of rows or analysis in this phase.
@@ -82,6 +82,35 @@ documented. No cleaning, merging, filtering of rows or analysis in this phase.
   (e.g. a cycle with far fewer rows than its neighbors).
 - You give me a short summary: what was collected, row counts per table and cycle, gaps, and
   anything that will matter for cleaning in Phase 2.
+
+Then stop.
+
+## Phase 2: Integration and cleaning (current)
+
+Goal: one clean table with one row per candidate per general election (vote share, win/loss, ad
+spending, total money, early money, incumbency, district or state partisanship, prior result).
+No exploratory analysis, feature engineering or models.
+
+### Rules for what counts
+
+- House and Senate regular general elections, 2010-2024. Exclude special elections. Use the
+  November general-election votes, not runoff votes, and flag seats that went to a runoff.
+- Outcome: each candidate's share of the two-party (Democrat + Republican) vote.
+- Advertising: payments flagged by a keyword list applied to the purpose text. Propose the list
+  and wait for my approval before using it.
+- Unopposed races: keep them and flag them.
+
+### Steps
+
+1. Clean MIT election results (outcome).
+2. Clean FEC candidate and money tables (incumbency, total spending).
+3. Build advertising spending from operating and independent expenditures, one cycle at a time.
+4. Early money from the OpenFEC July quarterly reports (latest amendment).
+5. Partisanship from The Downballot (House) and MIT President (Senate).
+6. Prior result (the incumbent's previous vote share).
+7. Merge. List unmatched candidates and report the match rate. Ask before any fuzzy matching.
+8. Validate, save to `data/interim/` and `data/processed/`, and document every rule and how many
+   rows it removed. Work in notebooks (`notebooks/`).
 
 Then stop.
 
