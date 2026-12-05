@@ -99,6 +99,7 @@ No exploratory analysis, feature engineering or models.
 - Advertising: payments flagged by a keyword list applied to the purpose text. Propose the list
   and wait for my approval before using it.
 - Unopposed races: keep them and flag them.
+- Money totals cover the two-year cycle only, for Senate as well as House (a limitation to report).
 
 ### Steps
 
