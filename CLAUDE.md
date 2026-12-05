@@ -99,6 +99,7 @@ No exploratory analysis, feature engineering or models.
 - Advertising: payments flagged by a keyword list applied to the purpose text. Propose the list
   and wait for my approval before using it.
 - Unopposed races: keep them and flag them.
+- Independents: exclude every race with a strong independent candidate (not Democrat or Republican, 20% of the vote or more; third parties such as Libertarians do not count). Senate: VT 2012, 2018, 2024; ME 2012, 2018, 2024; AK 2010; FL 2010; KS 2014; UT 2022; NE 2024. List any House races removed.
 - Money totals cover the two-year cycle only, for Senate as well as House (a limitation to report).
 
 ### Steps
