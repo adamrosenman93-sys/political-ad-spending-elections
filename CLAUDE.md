@@ -18,8 +18,8 @@ update this file before continuing.
 | Phase | Steps | Status |
 |---|---|---|
 | 1 | Data collection and raw storage | Done |
-| 2 | Integration and cleaning | **CURRENT** |
-| 3 | Feature engineering and exploratory analysis | Later |
+| 2 | Integration and cleaning | Done |
+| 3 | Feature engineering and exploratory analysis | **CURRENT** |
 | 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | Later |
 | 5 | Extensions, only if time allows | Later |
 
