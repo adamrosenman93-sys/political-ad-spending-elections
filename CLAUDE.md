@@ -117,6 +117,82 @@ No exploratory analysis, feature engineering or models.
 
 Then stop.
 
+## Phase 3: Feature engineering and exploratory analysis (later)
+
+Goal: turn the Phase 2 table into model-ready features, and understand the data well enough to
+choose and explain the Phase 4 models. No models are fitted in this phase. Work continues in
+`notebooks/main.ipynb`, under new "Phase 3" headings.
+
+### Rules
+
+- **Unit of analysis.** Two tables: the candidate-level table from Phase 2 (used for win/loss), and a
+  new race-level table with one row per race, with the Democrat's and the Republican's values side by
+  side (used for the vote-share model). Save the race table to `data/processed/race_table.csv`.
+- **Analysis sample.** Races with both a Democrat and a Republican, one candidate per party, no
+  runoff or voided result. Flagged races (`no_major_opponent`, `several_same_party`,
+  `went_to_runoff`, `result_voided`) are left out of the analysis sample but kept in the files. Log
+  how many races each filter removes.
+- **No guessing for missing values.** Do not fill in missing values. Leave rows with missing key
+  values out of the analysis sample, log how many, and add a missing-value flag where the gap itself
+  may matter (for example, no previous result for an open seat).
+- **No leakage.** Phase 3 uses only transformations that do not learn from the data (logs,
+  differences, ratios, indicators). Anything that learns from the data, such as scaling, is done in
+  Phase 4 after the train/test split.
+- **Held-out cycles.** For looking at relationships between variables, use only 2010-2020. Use 2022
+  and 2024 only for data-quality checks, so they stay a clean test set in Phase 4. Phase 4 confirms
+  the final split.
+- **Dollars.** Money stays in nominal dollars. Do not bring in outside inflation data without asking.
+  Cycle effects handle it in Phase 4; state it as a limitation.
+- **Close races.** A race is close if the winner's margin is under 10 points (two-party share between
+  45% and 55%). Show close races separately in the exploratory analysis, since the project asks about
+  close elections.
+
+### Steps
+
+1. **Build the race table.** Pair each race's two candidates and keep the race-level columns
+   (outcome, flags, partisanship, cycle, office).
+2. **Create features** (each documented in `docs/feature_dictionary.md`: formula, reason, missing
+   values):
+   - log of each money column (`log1p`), since spending is very skewed;
+   - advertising exposure for each side: own ads plus outside ads supporting them, and outside ads
+     against their opponent;
+   - Democratic minus Republican differences, and the Democrat's share of the two sides' ad dollars;
+   - ad spending as a share of total disbursements;
+   - incumbency for the race: Democratic incumbent, Republican incumbent, or open seat;
+   - partisanship centered at 50%, and the incumbent's previous result (with a missing flag);
+   - cycle, presidential year or midterm, and a seat ID (office, state, district) for fixed effects.
+3. **Check data quality.** Missing values by cycle and office; zeros and extreme values in spending;
+   whether any cycle looks out of line; how many races are lost at each sample filter.
+4. **Describe each variable.** Histograms of the outcome and of spending, raw and logged.
+5. **Explore relationships** (2010-2020 only): outcome against ad spending difference, partisanship,
+   incumbency, and previous result; by office and by cycle; close races against the rest. Also: how
+   often the side that spent more on ads won, compared with the side the district's partisanship
+   favored.
+6. **Check how related the predictors are** with a correlation table and heatmap (own ads, outside
+   ads, total spending, and partisanship tend to move together), to inform Phase 4.
+7. **Write up the findings** and what they mean for Phase 4: variables to include, ones that overlap,
+   transformations that help, and anything surprising.
+
+### Conventions
+
+- Plots: Matplotlib and Seaborn only. Every figure has a title, labeled axes and units, and a
+  markdown cell under it saying in plain words what it shows. Save figures to `figures/`.
+- Exploratory results describe patterns. They do not claim that ads cause wins.
+- Use only class tools. Ask before anything else (for example, statistical test libraries or
+  extra packages).
+
+### Done when
+
+- `data/processed/race_table.csv` exists, and every feature is described in
+  `docs/feature_dictionary.md`.
+- The notebook has the data-quality checks, the plots and the written findings, with a table of rows
+  lost at each filter.
+- Figures are saved in `figures/` and committed. Data stays out of git.
+- You give me a short summary of what was built, what the exploratory analysis showed, and anything
+  that should change the Phase 4 plan.
+
+Then stop.
+
 ## Course conventions
 
 The code must reflect what CS 439 teaches. Stay within the topics and tools below.
