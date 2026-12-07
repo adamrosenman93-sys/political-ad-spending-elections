@@ -138,9 +138,9 @@ choose and explain the Phase 4 models. No models are fitted in this phase. Work 
 - **No leakage.** Phase 3 uses only transformations that do not learn from the data (logs,
   differences, ratios, indicators). Anything that learns from the data, such as scaling, is done in
   Phase 4 after the train/test split.
-- **Held-out cycles.** For looking at relationships between variables, use only 2010-2020. Use 2022
-  and 2024 only for data-quality checks, so they stay a clean test set in Phase 4. Phase 4 confirms
-  the final split.
+- **No test set in Phase 3.** Use all cycles, 2010-2024, for the data-quality checks and the
+  exploratory analysis. The test set is chosen in Phase 4 (planned: a random 20% of races in each
+  cycle, keeping each seat's races together).
 - **Dollars.** Money stays in nominal dollars. Do not bring in outside inflation data without asking.
   Cycle effects handle it in Phase 4; state it as a limitation.
 - **Close races.** A race is close if the winner's margin is under 10 points (two-party share between
@@ -164,7 +164,7 @@ choose and explain the Phase 4 models. No models are fitted in this phase. Work 
 3. **Check data quality.** Missing values by cycle and office; zeros and extreme values in spending;
    whether any cycle looks out of line; how many races are lost at each sample filter.
 4. **Describe each variable.** Histograms of the outcome and of spending, raw and logged.
-5. **Explore relationships** (2010-2020 only): outcome against ad spending difference, partisanship,
+5. **Explore relationships** (all cycles): outcome against ad spending difference, partisanship,
    incumbency, and previous result; by office and by cycle; close races against the rest. Also: how
    often the side that spent more on ads won, compared with the side the district's partisanship
    favored.

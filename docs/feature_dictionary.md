@@ -49,7 +49,6 @@ use `log(1 + x)`; a negative amount (2 values) is left missing instead of being 
 | Column | Meaning |
 |---|---|
 | `in_analysis_sample` | True for races with exactly one Democrat and one Republican, no runoff, no voided result, and no missing partisanship, incumbency, advertising exposure or outcome |
-| `in_eda_sample` | `in_analysis_sample` and cycle 2010-2020. 2022 and 2024 are held out of exploration |
 | `sample_exclusion_reason` | The first filter that removed the race (blank for races in the sample) |
 
 Rows lost at each filter are in the notebook (Phase 3, step 2c).
