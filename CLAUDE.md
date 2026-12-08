@@ -326,7 +326,10 @@ The code must reflect what CS 439 teaches. Stay within the topics and tools belo
   statsmodels only to get confidence intervals and p-values.
 - Seat fixed effects: implement as linear regression with one dummy column per seat
   (`pd.get_dummies`), which stays within class material. Do not use a panel-data library.
-- Win/loss model: logistic regression (class).
+- Win/loss model: logistic regression (class), fitted with scikit-learn `LogisticRegression`
+  (approved).
+- Decision tree (class): scikit-learn `DecisionTreeRegressor` and `DecisionTreeClassifier`
+  (approved).
 - Model selection: time-based train/test splits (class).
 - Random Forest: builds on decision trees (class), but is not itself covered. Approved for Phase 4
   (scikit-learn); log it in `docs/beyond_class.md`.
