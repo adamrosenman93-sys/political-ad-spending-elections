@@ -227,7 +227,13 @@ associations; they do not show that ads cause wins (money flows to races expecte
   outcome itself.
 - **2022 and 2024.** Report test metrics for 2022 and 2024 separately, and compare the advertising
   coefficient fitted on 2010-2020 races with the one fitted on 2022-2024 races, to check whether the
-  relationship changed.
+  relationship changed. Test the change formally: one regression on all training races with an added
+  column, advertising difference x (cycle is 2022 or 2024); report that column's coefficient, 95%
+  confidence interval and p-value.
+- **Hypothesis tests.** Report each coefficient of interest (spending, own ads, outside ads, the
+  falsification coefficient, the 2022-2024 interaction) with its 95% confidence interval and p-value
+  from statsmodels. A coefficient is called significant when p < 0.05 (the interval excludes zero).
+  Model comparisons on the test set use the metrics only, without significance tests.
 
 ### Steps
 
@@ -242,7 +248,7 @@ associations; they do not show that ads cause wins (money flows to races expecte
 4. **Vote-share model.** Linear regression of `dem_two_party_share` on own and outside advertising
    differences, partisanship, incumbency, the previous result (as approved), one total-money
    variable, and cycle dummies. Fit with scikit-learn or `np.linalg.lstsq`; statsmodels only for
-   standard errors and confidence intervals. Show the advertising coefficients with and without the
+   standard errors, confidence intervals and p-values. Show the advertising coefficients with and without the
    controls.
 5. **Seat fixed effects.** The same regression plus one dummy column per `seat_id`
    (`pd.get_dummies`). Report how many seats have only one training race (they add no information),
@@ -312,12 +318,12 @@ The code must reflect what CS 439 teaches. Stay within the topics and tools belo
 - The `fetch_and_cache` download helper from Lab 1: download a file once, then reuse the cached copy
 
 **Already approved beyond class** (named in the project proposal; log each in `docs/beyond_class.md`):
-- statsmodels, only for regression standard errors and confidence intervals
+- statsmodels, only for regression standard errors, confidence intervals and p-values
 - `re` (Python's regular expression library), for text cleaning and matching
 
 **How the planned methods map to class:**
 - Controls regression: linear regression (class). Use scikit-learn or `np.linalg.lstsq` for fitting;
-  statsmodels only to get confidence intervals.
+  statsmodels only to get confidence intervals and p-values.
 - Seat fixed effects: implement as linear regression with one dummy column per seat
   (`pd.get_dummies`), which stays within class material. Do not use a panel-data library.
 - Win/loss model: logistic regression (class).
