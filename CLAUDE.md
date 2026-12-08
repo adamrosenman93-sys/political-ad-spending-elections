@@ -19,8 +19,8 @@ update this file before continuing.
 |---|---|---|
 | 1 | Data collection and raw storage | Done |
 | 2 | Integration and cleaning | Done |
-| 3 | Feature engineering and exploratory analysis | **CURRENT** |
-| 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | Later |
+| 3 | Feature engineering and exploratory analysis | Done |
+| 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | **CURRENT** |
 | 5 | Extensions, only if time allows | Later |
 
 ## Phase 1: Data collection and raw storage (done)
@@ -85,7 +85,7 @@ documented. No cleaning, merging, filtering of rows or analysis in this phase.
 
 Then stop.
 
-## Phase 2: Integration and cleaning (current)
+## Phase 2: Integration and cleaning (done)
 
 Goal: one clean table with one row per candidate per general election (vote share, win/loss, ad
 spending, total money, early money, incumbency, district or state partisanship, prior result).
@@ -117,7 +117,7 @@ No exploratory analysis, feature engineering or models.
 
 Then stop.
 
-## Phase 3: Feature engineering and exploratory analysis (later)
+## Phase 3: Feature engineering and exploratory analysis (done)
 
 Goal: turn the Phase 2 table into model-ready features, and understand the data well enough to
 choose and explain the Phase 4 models. No models are fitted in this phase. Work continues in
@@ -193,6 +193,96 @@ choose and explain the Phase 4 models. No models are fitted in this phase. Work 
 
 Then stop.
 
+## Phase 4: Models and evaluation (current)
+
+Goal: measure how much advertising adds to predicting vote share and win/loss once partisanship,
+incumbency and the previous result are known, and check whether that link survives a falsification
+test. Work continues in `notebooks/main.ipynb`, under new "Phase 4" headings. Results describe
+associations; they do not show that ads cause wins (money flows to races expected to be close).
+
+### Rules
+
+- **Data.** Start from `data/processed/race_table.csv` (vote share, race level) and the analysis
+  sample (`in_analysis_sample`, 2,812 races). Win/loss uses `dem_won` on the same races.
+- **Missing advertising.** Keep leaving out the 440 races with no own-advertising figure (decided).
+  Report that the sample leans toward competitive races as a limitation.
+- **Previous result.** `prior_dem_share` is missing for open seats and some incumbents (decided:
+  two models). The main model uses all sample races without the previous result; a second model on
+  incumbent races with a previous result adds it. Nothing is filled in.
+- **Test set.** A random 20% of races in each cycle, 2010-2024, with all races of the same `seat_id`
+  kept on the same side of the split, so a test race's result cannot reach a training race's
+  previous-result feature. Fixed random seed (439), set once and recorded in the notebook. Report the
+  test share for each cycle. Also check how many incumbents' previous race had a different
+  `seat_id` (redistricting) and report it.
+- **No leakage.** Scaling (`MinMaxScaler` or similar) and any other step that learns from the data is
+  fit on training data only, then applied to the test set. Hyperparameters are chosen on a validation
+  split inside the training data (same seat-grouping rule), never on the test set. The test set is
+  used once, at the end.
+- **Overlapping predictors.** Total spending, receipts and early money are nearly the same variable
+  (0.92-0.99): use only one of them in a model. Keep own ads (`diff_log_ad_spend`) and outside ads
+  (`diff_log_outside_ads`) as separate variables.
+- **Dollars.** Nominal dollars; cycle dummies absorb level changes. State it as a limitation.
+- **Close races.** Close means a Democratic two-party share between 45% and 55%. Every metric is
+  reported for all test races and for close test races. Note that this group is chosen on the
+  outcome itself.
+- **2022 and 2024.** Report test metrics for 2022 and 2024 separately, and compare the advertising
+  coefficient fitted on 2010-2020 races with the one fitted on 2022-2024 races, to check whether the
+  relationship changed.
+
+### Steps
+
+1. **Check the own-advertising dips.** Before modeling, compare the most common purpose texts among
+   payments in 2014, 2016 and 2024 with neighboring cycles, to see whether wording changes explain the
+   drop in median own advertising. Report what you find and ask me before changing the keyword list.
+2. **Split.** Build the train/test split described above; show race counts by cycle and office on
+   each side.
+3. **Baselines.** (a) "The district-favored side wins" (accuracy only; it gives no probabilities, so
+   no log-loss). (b) A regression with only partisanship and incumbency: linear for vote share,
+   logistic for win/loss.
+4. **Vote-share model.** Linear regression of `dem_two_party_share` on own and outside advertising
+   differences, partisanship, incumbency, the previous result (as approved), one total-money
+   variable, and cycle dummies. Fit with scikit-learn or `np.linalg.lstsq`; statsmodels only for
+   standard errors and confidence intervals. Show the advertising coefficients with and without the
+   controls.
+5. **Seat fixed effects.** The same regression plus one dummy column per `seat_id`
+   (`pd.get_dummies`). Report how many seats have only one training race (they add no information),
+   and how the advertising coefficient changes.
+6. **Win/loss model.** Logistic regression of `dem_won` on the same predictors.
+7. **Falsification test.** Regress the incumbent's previous result (`prior_dem_share`) on this
+   cycle's advertising differences plus the same controls (except the previous result), incumbent
+   races only. This cycle's ads cannot cause last cycle's result, so a sizable coefficient means
+   advertising follows expected outcomes, and the main coefficient overstates the effect of ads.
+8. **Tree-based models.** A decision tree (class), then Random Forest (scikit-learn) and XGBoost
+   (`xgboost` package), all approved. Fit each with and without the advertising variables, for vote
+   share and for win/loss, and compare against the baselines. Use the models' built-in feature
+   importance; SHAP is not approved. Add `xgboost` to `requirements.txt`, and log Random Forest and
+   XGBoost in `docs/beyond_class.md`.
+9. **Evaluate.** One results table on the test set: RMSE and MAE (in percentage points) for vote
+   share; accuracy and log-loss for win/loss; for all races, close races, 2022 and 2024. Include the
+   baselines.
+10. **Write up** the results and limitations in the notebook: what advertising adds beyond the
+    baselines, the falsification result, the fixed-effects result, whether 2022-2024 differ, and the
+    known limits (missing-ad races, nominal dollars, two-year Senate money, keyword-based ads, seat IDs
+    across redistricting).
+
+### Conventions
+
+- Phase 3 plotting conventions apply: Matplotlib and Seaborn only, titles, labeled axes with units,
+  a plain-words markdown cell under each figure, figures saved to `figures/`.
+- Use only class tools and the approved extras above. Ask before anything else.
+
+### Done when
+
+- The notebook has the split, baselines, all models, the falsification test and the results table,
+  with written findings.
+- `docs/beyond_class.md` and `requirements.txt` are updated. Figures are committed; data stays out
+  of git.
+- You give me a short summary: the results table, what advertising adds beyond partisanship and
+  incumbency, the falsification and fixed-effects results, whether 2022-2024 differ, and anything
+  that should change the final report.
+
+Then stop.
+
 ## Course conventions
 
 The code must reflect what CS 439 teaches. Stay within the topics and tools below.
@@ -232,8 +322,10 @@ The code must reflect what CS 439 teaches. Stay within the topics and tools belo
   (`pd.get_dummies`), which stays within class material. Do not use a panel-data library.
 - Win/loss model: logistic regression (class).
 - Model selection: time-based train/test splits (class).
-- Random Forest: builds on decision trees (class), but is not itself covered. Ask before using it.
-- XGBoost and SHAP: not covered. Ask before using either.
+- Random Forest: builds on decision trees (class), but is not itself covered. Approved for Phase 4
+  (scikit-learn); log it in `docs/beyond_class.md`.
+- XGBoost: not covered. Approved for Phase 4 (`xgboost` package); log it in `docs/beyond_class.md`.
+- SHAP: not covered. Ask before using it.
 
 Rules:
 - Use the class's libraries and techniques first. Write plain, readable code a classmate could
