@@ -5,3 +5,6 @@ ipykernel
 nbconvert
 matplotlib
 seaborn
+scikit-learn
+statsmodels
+xgboost
