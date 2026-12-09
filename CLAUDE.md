@@ -20,8 +20,8 @@ update this file before continuing.
 | 1 | Data collection and raw storage | Done |
 | 2 | Integration and cleaning | Done |
 | 3 | Feature engineering and exploratory analysis | Done |
-| 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | **CURRENT** |
-| 5 | Extensions, only if time allows | Later |
+| 4 | Models (regressions, fixed effects, falsification test, Random Forest, XGBoost) and evaluation | Done |
+| 5 | Extensions, only if time allows | Skipped |
 
 ## Phase 1: Data collection and raw storage (done)
 
@@ -193,7 +193,7 @@ choose and explain the Phase 4 models. No models are fitted in this phase. Work 
 
 Then stop.
 
-## Phase 4: Models and evaluation (current)
+## Phase 4: Models and evaluation (done)
 
 Goal: measure how much advertising adds to predicting vote share and win/loss once partisanship,
 incumbency and the previous result are known, and check whether that link survives a falsification
