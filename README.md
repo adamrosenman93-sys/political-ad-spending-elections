@@ -3,10 +3,12 @@
 CS 439 (Intro to Data Science) final project: how campaign spending, and advertising in particular,
 relates to vote share in U.S. House and Senate general elections, 2010-2024.
 
-**Main finding:** once district partisanship, incumbency and total spending are known, a campaign's
-own advertising adds essentially nothing, and outside advertising adds very little. Total spending is
-tied to the previous election's result as strongly as to the current one, so it mostly reflects money
-going to likely winners. These are associations, not causal effects.
+**Project summary:** the project combines FEC filings, MIT election results and presidential results by
+district into one table of races. It measures how campaign and advertising spending relate to the
+Democrat's two-party vote share and to who wins, after accounting for district partisanship, incumbency
+and the incumbent's previous result. The work covers data collection, cleaning, exploratory analysis and
+models (linear and logistic regression, seat fixed effects, a falsification test, a decision tree,
+Random Forest and XGBoost). The results describe associations, not causal effects.
 
 To read the results without running anything, open [notebooks/main.ipynb](notebooks/main.ipynb).
 
