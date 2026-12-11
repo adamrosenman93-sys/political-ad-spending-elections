@@ -14,6 +14,8 @@ To read the results without running anything, open [notebooks/main.ipynb](notebo
 
 ## Run it in GitHub Codespaces
 
+You must be signed in to a GitHub account to use Codespaces.
+
 1. On this page, click **Code > Codespaces > Create codespace on main**. Wait for the setup to finish
    installing the packages.
 2. In the terminal, run `python src/get_data.py`.
